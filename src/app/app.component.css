@@ -1,4 +1,3 @@
-
 :host {
   display: block;
   min-height: 100vh;
@@ -968,8 +967,8 @@ th {
     gap: 40px;
     padding: 50px 25px;
   }
-}
 
+}
 @media (max-width: 800px) {
   .cabecera {
     justify-content: center;
@@ -1015,8 +1014,8 @@ th {
   .beneficios-compra {
     padding: 20px;
   }
-}
 
+}
 @media (max-width: 520px) {
   .productos-grid {
     grid-template-columns: 1fr;
@@ -1074,55 +1073,11 @@ th {
     text-align: center;
     padding: 22px;
   }
+
 }
 .icono-red {
   width: 22px;
   height: 22px;
   object-fit: contain;
   filter: invert(1);
-}
-
-
-.admin-campos {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin: 24px 0;
-}
-
-.admin-campos label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-weight: 600;
-}
-
-.admin-campos input,
-.admin-campos select,
-.admin-campos textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #d8c9b7;
-  border-radius: 8px;
-  background: #fffdf9;
-  color: #49382c;
-  font: inherit;
-  box-sizing: border-box;
-}
-
-.admin-campos textarea {
-  resize: vertical;
-}
-
-.admin-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-@media (max-width: 700px) {
-  .admin-campos {
-    grid-template-columns: 1fr;
-  }
 }

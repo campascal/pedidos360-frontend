@@ -1,0 +1,166 @@
+
+<section class="seccion estrecha">
+  <span class="etiqueta">ADMINISTRACIÓN</span>
+  <h2>Panel de administración</h2>
+  <p>Gestiona los productos de Pedidos360.</p>
+
+  <div class="panel">
+    <h3>
+      {{ productoEditandoId === null ? 'Agregar producto' : 'Editar producto' }}
+    </h3>
+
+    <form (ngSubmit)="guardarProductoAdmin()" #formAdmin="ngForm">
+      <div class="admin-campos">
+
+        <label>
+          Nombre del producto
+          <input
+            type="text"
+            name="nombre"
+            [(ngModel)]="productoFormulario.nombre"
+            required
+          >
+        </label>
+
+        <label>
+          Precio en pesos chilenos
+          <input
+            type="number"
+            name="precio"
+            [(ngModel)]="productoFormulario.precio"
+            min="1"
+            required
+          >
+        </label>
+
+        <label>
+          Categoría
+          <select
+            name="categoria"
+            [(ngModel)]="productoFormulario.categoria"
+            required
+          >
+            <option value="Iluminación">Iluminación</option>
+            <option value="Decoración">Decoración</option>
+            <option value="Organización">Organización</option>
+            <option value="Textiles">Textiles</option>
+          </select>
+        </label>
+
+        <label>
+          Descripción
+          <textarea
+            name="descripcion"
+            [(ngModel)]="productoFormulario.descripcion"
+            rows="3"
+          ></textarea>
+        </label>
+
+        <label>
+          Ruta o URL de imagen
+          <input
+            type="text"
+            name="imagen"
+            [(ngModel)]="productoFormulario.imagen"
+            placeholder="assets/productos/lampara.jpg"
+          >
+        </label>
+
+      </div>
+
+      <div class="admin-acciones">
+        <button
+          type="submit"
+          class="boton primario"
+          [disabled]="guardandoProducto || formAdmin.invalid"
+        >
+          {{ guardandoProducto ? 'Guardando...' : (productoEditandoId === null ? 'Agregar producto' : 'Guardar cambios') }}
+        </button>
+
+        <button
+          *ngIf="productoEditandoId !== null"
+          type="button"
+          class="boton secundario"
+          (click)="cancelarEdicionAdmin()"
+        >
+          Cancelar edición
+        </button>
+      </div>
+    </form>
+
+    <p *ngIf="mensajeAdmin" role="status">
+      {{ mensajeAdmin }}
+    </p>
+
+    <p *ngIf="errorAdmin" class="error" role="alert">
+      {{ errorAdmin }}
+    </p>
+  </div>
+
+  <div class="panel">
+    <h3>Productos registrados</h3>
+
+    <button
+      type="button"
+      class="boton secundario"
+      (click)="consultarProductos()"
+    >
+      Actualizar listado
+    </button>
+
+    <p *ngIf="cargandoProductos">
+      Cargando productos...
+    </p>
+
+    <p *ngIf="errorProductos" class="error" role="alert">
+      {{ errorProductos }}
+    </p>
+
+    <div
+      *ngIf="productos && !cargandoProductos"
+      class="tabla-scroll"
+    >
+      <table *ngIf="listaProductosApi.length > 0">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let producto of listaProductosApi">
+            <td>{{ producto.id }}</td>
+            <td>{{ producto.nombre }}</td>
+            <td>
+              {{ producto.precio | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL' }}
+            </td>
+            <td>
+              <button
+                type="button"
+                class="boton secundario"
+                (click)="editarProductoAdmin(producto)"
+              >
+                Editar
+              </button>
+
+              <button
+                type="button"
+                class="boton secundario"
+                (click)="eliminarProductoAdmin(producto.id)"
+              >
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p *ngIf="listaProductosApi.length === 0">
+        No hay productos registrados.
+      </p>
+    </div>
+  </div>
+</section>

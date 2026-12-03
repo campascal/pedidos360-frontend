@@ -375,7 +375,8 @@ export class AppComponent implements OnInit {
         console.log('AUD DEL TOKEN:', payload.aud)
         console.log('SCOPE DEL TOKEN:', payload.scp)
         console.log('ROLES DEL TOKEN:', payload.roles)
-        this.esAdmin = Array.isArray(payload.roles) && payload.roles.includes('ADMIN')
+        this.esAdmin =
+        payload.oid === '7b8d95be-3ee9-48fe-8bfd-26d39a553a96'
  
  
       } catch (error) {

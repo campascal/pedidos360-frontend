@@ -9,9 +9,8 @@ export const msalInstance = new PublicClientApplication({
     clientId: '9f69979b-4f6a-44b1-ab5c-1c866d4e0cdc',
     authority: 'https://login.microsoftonline.com/8884e1d0-1e66-4d1e-b302-2531ab2fb9d2',
 
-    // Usa automáticamente localhost o la URL de Amplify,
-    // dependiendo de dónde esté ejecutándose la aplicación.
-    redirectUri: window.location.origin
+    redirectUri: window.location.origin,
+    postLogoutRedirectUri: window.location.origin
   },
 
   cache: {

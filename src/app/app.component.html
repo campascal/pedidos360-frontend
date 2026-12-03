@@ -8,7 +8,7 @@
     <nav class="navegacion">
       <button (click)="irA('inicio')">Inicio</button>
       <button (click)="irA('productos')">Productos</button>
-      <button (click)="irA('cuenta')">Mis pedidos</button>
+      <button (click)="irA('cuenta')">Pedidos</button>
       <button *ngIf="esAdmin" (click)="irA('admin')">Administración</button>
     </nav>
  
@@ -17,7 +17,7 @@
       <button class="carrito-boton" (click)="irA('carrito')">
         🛒 Carrito <span class="contador">{{ cantidadCarrito }}</span>
       </button>
-      <button *ngIf="!usuario" class="boton primario" (click)="iniciarSesion()">
+      <button *ngIf="!usuario" class="boton primario" (click)="abrirAcceso()">
         Iniciar sesión
       </button>
       <button *ngIf="usuario" class="boton primario" (click)="irA('cuenta')">
@@ -27,6 +27,24 @@
   </header>
  
   <main>
+    <section *ngIf="vista === 'acceso'" class="acceso-pagina">
+      <div class="acceso-tarjeta">
+        <h2>Mi cuenta</h2>
+        <div class="acceso-pestanas">
+          <button type="button" [class.activa]="modoAcceso === 'login'" (click)="modoAcceso='login';errorAcceso='';exitoAcceso=''">Iniciar sesión</button>
+          <button type="button" [class.activa]="modoAcceso === 'registro'" (click)="modoAcceso='registro';errorAcceso='';exitoAcceso=''">Crear cuenta</button>
+        </div>
+        <form (ngSubmit)="enviarAcceso()">
+          <label *ngIf="modoAcceso === 'registro'">NOMBRE COMPLETO<input name="nombreRegistro" [(ngModel)]="nombreRegistro" autocomplete="name" required placeholder="Nombres y Apellidos"></label>
+          <label>CORREO ELECTRÓNICO<input name="correoAcceso" [(ngModel)]="correoAcceso" type="email" autocomplete="email" required placeholder="ejemplo@gmail.cl"></label>
+          <label>CONTRASEÑA<input name="claveAcceso" [(ngModel)]="claveAcceso" type="password" [attr.autocomplete]="modoAcceso === 'registro' ? 'new-password' : 'current-password'" required minlength="8" placeholder="Mínimo 12 caracteres"></label>
+          <p *ngIf="errorAcceso" class="acceso-error" role="alert">{{ errorAcceso }}</p>
+          <p *ngIf="exitoAcceso" class="acceso-exito" role="status">{{ exitoAcceso }}</p>
+          <button class="acceso-enviar" type="submit" [disabled]="cargandoAcceso">{{ cargandoAcceso ? 'Procesando...' : (modoAcceso === 'login' ? 'Ingresar' : 'Crear cuenta') }}</button>
+        </form>
+      </div>
+    </section>
+
     <section *ngIf="vista === 'inicio'" class="hero">
       <div>
         <span class="etiqueta">COLECCIÓN HOGAR</span>
@@ -224,7 +242,7 @@
             </button>
  
             <p class="aviso-demo">
-              Inicia sesión con Microsoft para registrar tu compra. El envío y el pago no están incluidos.
+              Inicia sesión para registrar tu compra. El envío y el pago no están incluidos.
             </p>
  
             <p *ngIf="mensajePedido" role="status" [class.error]="!mensajePedido.includes('correctamente')">
@@ -249,7 +267,7 @@
               <span class="beneficio-icono">🔒</span>
               <div>
                 <strong>Acceso seguro</strong>
-                <p>Autenticación de usuarios con Microsoft.</p>
+                <p>Acceso de clientes con contraseña y administración con Microsoft.</p>
               </div>
             </div>
  
@@ -274,12 +292,9 @@
  
       <div *ngIf="!usuario" class="panel">
         <p>
-          Inicia sesión con Microsoft para consultar tus pedidos
-          y el catálogo del sistema.
+          Inicia sesión para consultar tus pedidos y el catálogo del sistema.
         </p>
-        <button class="boton primario" (click)="iniciarSesion()">
-          Iniciar sesión con Microsoft
-        </button>
+        <button class="boton primario" (click)="abrirAcceso()">Iniciar sesión</button>
       </div>
  
       <div *ngIf="usuario" class="panel">
@@ -288,7 +303,7 @@
             <span class="avatar">{{ usuario.charAt(0).toUpperCase() }}</span>
             <div>
               <strong>{{ usuario }}</strong>
-              <p>Cuenta conectada con Microsoft</p>
+              <p>{{ esAdmin ? 'Cuenta Microsoft administradora' : 'Cuenta de cliente' }}</p>
             </div>
           </div>
  
@@ -299,7 +314,7 @@
  
         <div class="pestanas">
           <button [class.activo]="seccionCuenta === 'pedidos'" (click)="seccionCuenta = 'pedidos'; consultarApi()">
-            Ver mis pedidos
+            Ver pedidos
           </button>
  
           <button [class.activo]="seccionCuenta === 'catalogo'"
@@ -321,6 +336,16 @@
             {{ errorPedidos }}
           </p>
  
+          <div *ngIf="esAdmin && comprasClientesAdmin.length">
+            <h3>Compras de clientes registrados</h3>
+            <div *ngFor="let compra of comprasClientesAdmin" style="margin-bottom:1rem">
+              <strong>Pedido N.º {{ compra.id }} — {{ compra.cliente }}</strong>
+              <p>{{ compra.fecha | date:'dd/MM/yyyy HH:mm' }} — {{ compra.estado }}</p>
+              <div *ngFor="let item of compra.items">{{ item.producto }} × {{ item.cantidad }} — {{ item.subtotal | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL' }}</div>
+              <strong>Total: {{ compra.total | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL' }}</strong>
+            </div>
+          </div>
+          <p *ngIf="esAdmin && errorComprasAdmin" class="error">{{ errorComprasAdmin }}</p>
           <div *ngIf="datosApi && !cargandoPedidos">
             <p *ngIf="datosApi.mensaje">{{ datosApi.mensaje }}</p>
  
@@ -329,7 +354,8 @@
                 <thead>
                   <tr>
                     <th>N.º pedido</th>
-                    <th>Producto</th>
+                    <th>Producto / detalle</th>
+                    <th>Fecha</th>
                     <th>Estado</th>
                     <th>Total</th>
                   </tr>
@@ -337,7 +363,11 @@
                 <tbody>
                   <tr *ngFor="let pedido of listaPedidos">
                     <td>{{ pedido.id ?? pedido.numero ?? '—' }}</td>
-                    <td>{{ pedido.producto ?? pedido.nombre ?? '—' }}</td>
+                    <td>
+                      <span *ngIf="!pedido.items?.length">{{ pedido.producto ?? pedido.nombre ?? '—' }}</span>
+                      <div *ngFor="let item of pedido.items">{{ item.producto }} × {{ item.cantidad }} — {{ item.subtotal | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL' }}</div>
+                    </td>
+                    <td>{{ pedido.fecha ? (pedido.fecha | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
                     <td>{{ pedido.estado ?? '—' }}</td>
                     <td>
                       {{ pedido.total != null ? (pedido.total | currency:'CLP':'symbol-narrow':'1.0-0':'es-CL') : '—' }}
@@ -398,7 +428,14 @@
     </section>
  
  
-    <app-admin *ngIf="vista === 'admin' && esAdmin" [autorizado]="esAdmin"></app-admin>
+    <ng-container *ngIf="vista === 'admin' && esAdmin">
+      <app-admin [autorizado]="esAdmin"></app-admin>
+      <section class="seccion estrecha"><h2>Usuarios registrados</h2>
+        <button class="boton primario" (click)="consultarUsuarios()">Actualizar usuarios</button>
+        <p *ngIf="errorUsuarios" class="error" role="alert">{{errorUsuarios}}</p>
+        <div class="tabla-scroll"><table *ngIf="usuariosRegistrados.length"><thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Rol</th></tr></thead><tbody><tr *ngFor="let u of usuariosRegistrados"><td>{{u.id}}</td><td>{{u.nombre}}</td><td>{{u.correo}}</td><td>{{u.rol}}</td></tr></tbody></table></div>
+      </section>
+    </ng-container>
  
   </main>
  

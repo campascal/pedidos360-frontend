@@ -23,9 +23,39 @@ export interface Producto {
 })
 export class ApiService {
 
+  private clientesUrl = 'http://localhost:8080'
+
   private apiUrl = 'https://5q7f13rcmc.execute-api.us-east-1.amazonaws.com'
 
   constructor(private http: HttpClient) {}
+
+  registrarCliente(nombre: string, correo: string, password: string): Observable<any> {
+    return this.http.post(`${this.clientesUrl}/api/auth/registro`, {nombre, correo, password})
+  }
+
+  loginCliente(correo: string, password: string): Observable<{token:string;nombre:string;rol:string}> {
+    return this.http.post<{token:string;nombre:string;rol:string}>(`${this.clientesUrl}/api/auth/login`, {correo, password})
+  }
+
+  obtenerPedidosCliente(token: string): Observable<any> {
+    return this.http.get(`${this.clientesUrl}/api/cliente/pedidos`, {headers:{Authorization:`Bearer ${token}`}})
+  }
+
+  crearPedidoCliente(productoId: number, cantidad: number, token: string): Observable<any> {
+    return this.http.post(`${this.clientesUrl}/api/cliente/pedidos`, {productoId,cantidad}, {headers:{Authorization:`Bearer ${token}`}})
+  }
+
+  crearCompraCliente(items: { productoId: number; cantidad: number }[], token: string): Observable<any> {
+    return this.http.post(`${this.clientesUrl}/api/cliente/pedidos`, { items }, { headers: { Authorization: `Bearer ${token}` } })
+  }
+
+  obtenerComprasAdmin(token: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.clientesUrl}/api/admin/pedidos`, { headers: { Authorization: `Bearer ${token}` } })
+  }
+
+  obtenerUsuariosAdmin(token: string): Observable<{id:number;nombre:string;correo:string;rol:string}[]> {
+    return this.http.get<{id:number;nombre:string;correo:string;rol:string}[]>(`${this.clientesUrl}/api/admin/usuarios`, {headers:{Authorization:`Bearer ${token}`}})
+  }
 
   obtenerDatos(): Observable<any> {
     return this.http.get(

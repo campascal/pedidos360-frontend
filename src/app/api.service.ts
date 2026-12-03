@@ -23,7 +23,7 @@ export interface Producto {
 })
 export class ApiService {
 
-  private clientesUrl = 'http://localhost:8080'
+  private clientesUrl = 'https://5q7f13rcmc.execute-api.us-east-1.amazonaws.com'
 
   private apiUrl = 'https://5q7f13rcmc.execute-api.us-east-1.amazonaws.com'
 
